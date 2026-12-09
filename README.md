@@ -48,3 +48,37 @@ CampusTask merupakan aplikasi CLI yang dirancang untuk membantu mahasiswa mengel
    ```
 
 ## Example Usage
+
+Contoh berikut menunjukkan cara menambahkan tugas baru melalui menu aplikasi:
+
+```text
+========================================
+               CAMPUS TASK
+       Student Assignment Manager
+========================================
+
+  [1] Add New Task
+  [2] View All Tasks
+  [3] Update Task
+  [4] Delete Task
+  [5] Search & Filter Tasks
+  [6] Deadline Overview
+
+  [0] Exit
+
+----------------------------------------
+Select Menu: 1
+
+========== ADD NEW TASK ==========
+Task Title    : Implement Binary Search
+Course        : Data Structures
+Description   : Implementasi algoritma Binary Search
+Deadline (YYYY-MM-DD): 2026-12-10
+Priority (Low/Medium/High): High
+
+Task successfully added!
+Task ID : 1
+Status  : To Do
+```
+
+Untuk melihat tugas yang telah ditambahkan, pilih menu `2` (**View All Tasks**). Gunakan ID tugas yang ditampilkan ketika ingin memperbarui atau menghapus tugas.
