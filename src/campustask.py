@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -109,7 +109,7 @@ def load_tasks() -> dict[str, Any]:
 
 
 def display_menu() -> None:
-    """Menampilkan menu utama CampusTask pada tahap CRUD."""
+    """Menampilkan menu utama CampusTask."""
     print("\n" + "=" * 40)
     print("               CAMPUS TASK")
     print("       Student Assignment Manager")
@@ -119,8 +119,10 @@ def display_menu() -> None:
     print("  [3] Update Task")
     print("  [4] Delete Task")
     print("  [5] Search & Filter Tasks")
+    print("  [6] Deadline Overview")
     print("\n  [0] Exit")
     print("\n" + "-" * 40)
+
 
 def pause() -> None:
     """Memberi jeda sebelum kembali ke menu utama."""
@@ -376,7 +378,6 @@ def delete_task(data: dict[str, Any]) -> None:
         print("Tugas tidak dihapus karena perubahan gagal disimpan.")
 
 
-
 def search_tasks(data: dict[str, Any]) -> list[dict[str, Any]]:
     """Mencari tugas berdasarkan kata kunci pada judul atau mata kuliah."""
     keyword = input("Masukkan kata kunci (kosongkan untuk melewati): ").strip().casefold()
@@ -429,9 +430,49 @@ def search_and_filter_menu(data: dict[str, Any]) -> None:
     display_tasks(results)
 
 
+def classify_deadline(task: dict[str, Any], today: date | None = None) -> str | None:
+    """Mengelompokkan tugas sesuai deadline; tugas Completed dikecualikan."""
+    if task["status"] == "Completed":
+        return None
+
+    reference_date = today or date.today()
+    deadline = date.fromisoformat(task["deadline"])
+
+    if deadline < reference_date:
+        return "Overdue"
+    if deadline == reference_date:
+        return "Due Today"
+    if reference_date < deadline <= reference_date + timedelta(days=7):
+        return "Upcoming"
+    return None
+
+
+def show_deadline_overview(data: dict[str, Any]) -> None:
+    """Menampilkan tugas Overdue, Due Today, dan Upcoming."""
+    print("\n========== DEADLINE OVERVIEW ==========")
+    today = date.today()
+    categories = ("Overdue", "Due Today", "Upcoming")
+
+    for category in categories:
+        print(f"\n--- {category.upper()} ---")
+        matching_tasks = [
+            task for task in data["tasks"] if classify_deadline(task, today) == category
+        ]
+        matching_tasks.sort(key=lambda task: task["deadline"])
+
+        if not matching_tasks:
+            print("Tidak ada tugas dalam kategori ini.")
+        else:
+            for task in matching_tasks:
+                print(
+                    f"- [ID {task['id']}] {task['title']} "
+                    f"| {task['course']} | Deadline: {task['deadline']} "
+                    f"| Priority: {task['priority']}"
+                )
+
 
 def main() -> int:
-    """Menjalankan menu CLI untuk operasi CRUD dasar."""
+    """Titik masuk utama aplikasi CampusTask."""
     try:
         data = load_tasks()
     except (OSError, ValueError) as error:
@@ -440,12 +481,14 @@ def main() -> int:
         return 1
 
     print("Data tugas berhasil dimuat.")
+
     actions = {
         "1": add_task,
         "2": view_tasks,
         "3": update_task,
         "4": delete_task,
         "5": search_and_filter_menu,
+        "6": show_deadline_overview,
     }
 
     while True:
@@ -458,7 +501,7 @@ def main() -> int:
 
         action = actions.get(choice)
         if action is None:
-            print("Pilihan tidak valid. Silakan pilih menu 0 sampai 5.")
+            print("Pilihan tidak valid. Silakan pilih menu 0 sampai 6.")
             continue
 
         try:
